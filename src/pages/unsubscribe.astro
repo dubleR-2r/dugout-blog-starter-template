@@ -36,8 +36,7 @@ import { SITE_TITLE, UNSUBSCRIBE_ENDPOINT, STRIPE_PORTAL_LINK, CONTACT_EMAIL } f
 					</p>
 				</div>
 				<p class="note">
-					Paying subscribers: unsubscribing stops the emails but not billing.
-					{STRIPE_PORTAL_LINK && <>Cancel billing in <a href={STRIPE_PORTAL_LINK}>your subscription settings</a>.</>}
+					{STRIPE_PORTAL_LINK && <>Paying subscribers: unsubscribing stops the emails but not billing. Cancel billing in <a href={STRIPE_PORTAL_LINK}>your subscription settings</a>.</>}
 					Questions? <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
 				</p>
 			</article>

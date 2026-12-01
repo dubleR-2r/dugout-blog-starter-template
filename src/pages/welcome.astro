@@ -8,7 +8,7 @@ import { SITE_TITLE, FREE_DAYS, CONTACT_EMAIL, FILINGS_CADENCE, NEWS_CADENCE } f
 <!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title={`You're in — ${SITE_TITLE}`} description={`Your ${FREE_DAYS} free days of ${SITE_TITLE} have started.`} />
+		<BaseHead title={`You're in — ${SITE_TITLE}`} description={`You're subscribed to ${SITE_TITLE}.`} />
 		<meta name="robots" content="noindex" />
 	</head>
 	<body>
@@ -17,7 +17,7 @@ import { SITE_TITLE, FREE_DAYS, CONTACT_EMAIL, FILINGS_CADENCE, NEWS_CADENCE } f
 			<article class="prose">
 				<h1>You're in.</h1>
 				<p>
-					Your {FREE_DAYS} free days of {SITE_TITLE} have started. A welcome email is on its way; if you
+					You're subscribed to {SITE_TITLE}. A welcome email is on its way; if you
 					don't see it in a few minutes, check Promotions or Spam and drag it to your inbox so the rest
 					follow.
 				</p>
@@ -26,10 +26,6 @@ import { SITE_TITLE, FREE_DAYS, CONTACT_EMAIL, FILINGS_CADENCE, NEWS_CADENCE } f
 					<li><strong>News Brief</strong>, {NEWS_CADENCE}, around 5:30 AM ET.</li>
 					<li><strong>Filing Digest</strong>, {FILINGS_CADENCE}, at 7:00 AM ET.</li>
 				</ul>
-				<p>
-					A day or two before your free access ends, we'll email you a link to keep going. No card is on
-					file, so if you do nothing, the emails simply stop.
-				</p>
 				<p>
 					While you wait, see <a href="/sample">a sample issue</a>. Questions? Email
 					<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.

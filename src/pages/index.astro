@@ -69,9 +69,8 @@ const filing = {
 
 const faqs = [
 	{ q: 'Is this stock picks or trade alerts?', a: 'No. It tells you what happened and why it matters to the AI buildout. What you do with it is your call. No buy or sell calls, ever.' },
-	{ q: 'What does it cost?', a: `${FREE_DAYS} days free with just your email, no card. After that, ${PRICE_AMOUNT} ${PRICE_INTERVAL}. We email you a link a day or two before the free days end; if you do nothing, the emails simply stop.` },
+	{ q: 'Is it free?', a: 'Yes. Just your email, no card. Unsubscribe anytime with one click.' },
 	{ q: 'Is a filing summary a substitute for reading the filing?', a: 'No. Every summary links to the filing on SEC EDGAR, and the original always controls. The summary tells you which ones are worth opening.' },
-	{ q: 'Can I cancel?', a: 'Anytime, effective at the end of your billing period. No calls, no guilt trips.' },
 	{ q: 'Is this investment advice?', a: 'No. It is information and education. See the disclaimer below and the Terms of Service.' },
 ];
 
@@ -83,7 +82,7 @@ const productSchema = [
 		brand: { '@type': 'Brand', name: SITE_TITLE },
 		offers: {
 			'@type': 'Offer',
-			price: PRICE_AMOUNT.replace(/[^0-9.]/g, ''),
+			price: '0',
 			priceCurrency: 'USD',
 			url: `${SITE_URL}/#subscribe`,
 			availability: COMING_SOON ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
@@ -280,18 +279,9 @@ const productSchema = [
 			<section id="subscribe" class="wrap section">
 				<div class="join-card">
 					<div>
-						<h2>Try it for two weeks</h2>
-						<p class="join-sub">Every News Brief and every Filing Digest. Just your email, no card.</p>
+						<h2>Get it in your inbox</h2>
+						<p class="join-sub">Every News Brief and every Filing Digest. Free, just your email.</p>
 						<SubscribeForm cta={FREE_LABEL} source="pricing" />
-					</div>
-					<div class="price">
-						<p class="price-num">{PRICE_AMOUNT}</p>
-						<p class="price-per">{PRICE_INTERVAL} after the free two weeks</p>
-						{
-							CHECKOUT_READY && (
-								<a href={STRIPE_PAYMENT_LINK}>Already sure? Subscribing now starts billing today.</a>
-							)
-						}
 					</div>
 				</div>
 			</section>
@@ -628,7 +618,8 @@ const productSchema = [
 	/* Join */
 	.join-card {
 		display: grid;
-		grid-template-columns: 1.4fr 0.6fr;
+		grid-template-columns: 1fr;
+		max-width: 760px;
 		gap: 3rem;
 		align-items: center;
 		border: 1px solid var(--border);

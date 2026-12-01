@@ -24,8 +24,8 @@ const fieldId = `email-${cta.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
 ---
 
 <!--
-	Free signup: email only, no card. Posts to the Make webhook "Dugout Signup
-	(free 2 weeks)", which stores the address and sends the welcome email.
+	Free signup: email only, no card. Posts to the Make signup webhook, which
+	stores the address and sends the welcome email.
 	With JavaScript the post is sent in the background and the visitor goes to
 	/welcome; without it the browser posts the form and Make redirects there.
 -->
@@ -57,9 +57,8 @@ const fieldId = `email-${cta.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
 		CHECKOUT_READY
 			? note && (
 					<p class="fine">
-						Free for {FREE_DAYS} days with just your email, no card. If you want to keep going after
-						that, it's {PRICE_AMOUNT} {PRICE_INTERVAL}; we'll email you a link a day or two before it ends. Unsubscribe
-						anytime. By signing up you agree to the <a href="/terms">Terms</a> and{' '}
+						Free. Just your email, no card. Unsubscribe anytime. By signing up you agree to the{' '}
+						<a href="/terms">Terms</a> and{' '}
 						<a href="/privacy">Privacy Policy</a>.
 					</p>
 				)

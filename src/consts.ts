@@ -43,7 +43,7 @@ export const TRIAL_DAYS = 7;
 //   "Dugout Free-Access Expiry"     -> daily: reminder 2 days before, then ends access
 // FREE_DAYS must match addDays(now; 14) in the signup scenario.
 export const FREE_DAYS = 14;
-export const FREE_LABEL = "Get 2 weeks free";
+export const FREE_LABEL = "Subscribe free";
 export const SIGNUP_ENDPOINT = "https://hook.us2.make.com/jbttolhrv9iapuf6fpya2k82lj0rhioc";
 export const UNSUBSCRIBE_ENDPOINT = "https://hook.us2.make.com/yphr56vm99sb1xjjgb3451ip369cb0pm";
 
@@ -71,8 +71,10 @@ export const CHECKOUT_READY =
 // or cancel their subscription; canceling here removes them from the send list
 // via Scenario B (see docs/stripe-make-subscriber-flow.md §8). Shown in the
 // footer. Set to null to hide the "Manage subscription" link.
-export const STRIPE_PORTAL_LINK =
-	"https://billing.stripe.com/p/login/fZueVf9544gff1jfO3fYY00";
+// Hidden while the newsletter is free (RJ, 2026-12-01: 0 paying readers).
+// Restore the link below when a paid plan returns.
+// "https://billing.stripe.com/p/login/fZueVf9544gff1jfO3fYY00"
+export const STRIPE_PORTAL_LINK: string | null = null;
 
 // Shown to visitors in place of checkout while CHECKOUT_READY is false.
 export const PREVIEW_NOTICE =
