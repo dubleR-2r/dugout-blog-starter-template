@@ -1,36 +1,41 @@
 /*
-  The Weekend Dugout — Intelligence for the AI Supercycle
+  The Weekend Dugout: editorial look (2026-12 redesign).
+  Warm paper, ink, one dugout-green accent. Serif headlines (Newsreader),
+  Atkinson for reading, IBM Plex Mono for labels and tickers.
+  All fonts are self-hosted in /public/fonts (no third-party requests).
+
+  Variable names are kept from the old dark theme so every page that uses
+  them (sample, terms, privacy, welcome, unsubscribe) picks up the new look.
  */
 
 :root {
-	--bg: #0a0d14;
-	--bg-elevated: #10141f;
-	--bg-panel: #141926;
-	--border: #232a3a;
-	--border-bright: #303a51;
+	--bg: #faf7f1;
+	--bg-elevated: #ffffff;
+	--bg-panel: #f1ece2;
+	--border: #ddd5c6;
+	--border-bright: #b9b1a2;
 
-	--text: #e8ecf5;
-	--text-muted: #8b97b0;
-	--text-dim: #5d6880;
+	--text: #1c2230;
+	--text-muted: #4a5263;
+	--text-dim: #7a8090;
 
-	--accent: #4d9fff;
-	--accent-bright: #7ab8ff;
-	--accent-dim: #1e3a5f;
-	--signal: #34d399;
+	--accent: #2c5e47;
+	--accent-bright: #1f4534;
+	--accent-dim: #e4ede7;
+	--signal: #2c5e47;
 
-	/* Conversion color — reserved for the buy/trial action so it stays the
-	   single brightest, most isolated element on the page (Von Restorff). */
-	--gold: #fbbf24;
-	--gold-bright: #fcd34d;
-	--gold-ink: #17130a;
+	/* Action color (sign-up buttons). Kept under the old "gold" names. */
+	--gold: #2c5e47;
+	--gold-bright: #1f4534;
+	--gold-ink: #ffffff;
 
+	--font-serif: "Newsreader", Georgia, serif;
 	--font-sans:
 		"Atkinson", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-	--font-mono:
-		ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+	--font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-	--maxw: 1080px;
-	--radius: 12px;
+	--maxw: 1120px;
+	--radius: 4px;
 }
 
 @font-face {
@@ -44,6 +49,34 @@
 	font-family: "Atkinson";
 	src: url("/fonts/atkinson-bold.woff") format("woff");
 	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: "Newsreader";
+	src: url("/fonts/newsreader.woff2") format("woff2");
+	font-weight: 400 700;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: "Newsreader";
+	src: url("/fonts/newsreader-italic.woff2") format("woff2");
+	font-weight: 400 700;
+	font-style: italic;
+	font-display: swap;
+}
+@font-face {
+	font-family: "IBM Plex Mono";
+	src: url("/fonts/plexmono-400.woff2") format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: "IBM Plex Mono";
+	src: url("/fonts/plexmono-600.woff2") format("woff2");
+	font-weight: 600;
 	font-style: normal;
 	font-display: swap;
 }
@@ -63,7 +96,7 @@ body {
 	padding: 0;
 	font-family: var(--font-sans);
 	font-size: 18px;
-	line-height: 1.65;
+	line-height: 1.6;
 	color: var(--text);
 	background: var(--bg);
 	-webkit-font-smoothing: antialiased;
@@ -75,20 +108,23 @@ h1,
 h2,
 h3,
 h4 {
-	margin: 0 0 0.5rem 0;
-	line-height: 1.15;
-	letter-spacing: -0.02em;
-	color: #fff;
+	margin: 0 0 0.6rem 0;
+	font-family: var(--font-serif);
+	font-weight: 600;
+	line-height: 1.12;
+	letter-spacing: -0.01em;
+	color: var(--text);
 }
 
 h1 {
-	font-size: clamp(2.25rem, 5.5vw, 3.75rem);
+	font-size: clamp(2.4rem, 4.6vw, 3.5rem);
+	letter-spacing: -0.015em;
 }
 h2 {
-	font-size: clamp(1.6rem, 3.5vw, 2.25rem);
+	font-size: clamp(1.7rem, 3vw, 2.3rem);
 }
 h3 {
-	font-size: 1.2rem;
+	font-size: 1.3rem;
 }
 
 p {
@@ -97,11 +133,9 @@ p {
 
 a {
 	color: var(--accent);
-	text-decoration: none;
 }
 a:hover {
 	color: var(--accent-bright);
-	text-decoration: underline;
 }
 
 .wrap {
@@ -113,24 +147,20 @@ a:hover {
 
 .eyebrow {
 	font-family: var(--font-mono);
-	font-size: 0.75rem;
-	letter-spacing: 0.16em;
-	text-transform: uppercase;
+	font-size: 0.78rem;
+	letter-spacing: 0.06em;
 	color: var(--accent);
 	margin: 0 0 1rem 0;
 }
 
 .lede {
-	font-size: 1.15rem;
+	font-size: 1.12rem;
 	color: var(--text-muted);
-	max-width: 60ch;
+	max-width: 56ch;
 }
 
-/* Highlighter-marker emphasis — warm, approachable, draws the eye to the value. */
 .hl {
-	color: #fff;
-	background: linear-gradient(transparent 58%, rgba(251, 191, 36, 0.35) 0);
-	padding: 0 0.05em;
+	color: var(--text);
 }
 
 .btn {
@@ -138,7 +168,7 @@ a:hover {
 	align-items: center;
 	justify-content: center;
 	gap: 0.5rem;
-	padding: 0.9rem 1.6rem;
+	padding: 0.8rem 1.3rem;
 	font-family: inherit;
 	font-size: 1rem;
 	font-weight: 700;
@@ -147,16 +177,12 @@ a:hover {
 	border: none;
 	border-radius: var(--radius);
 	cursor: pointer;
-	box-shadow: 0 6px 20px -8px rgba(251, 191, 36, 0.55);
-	transition:
-		background 0.15s ease,
-		box-shadow 0.15s ease,
-		transform 0.15s ease;
+	text-decoration: none;
+	transition: background 0.15s ease;
 }
 .btn:hover {
 	background: var(--gold-bright);
 	color: var(--gold-ink);
-	box-shadow: 0 8px 26px -8px rgba(251, 191, 36, 0.7);
 	text-decoration: none;
 }
 .btn:active {
@@ -168,14 +194,15 @@ a:hover {
 }
 .btn:focus-visible,
 input:focus-visible,
-a:focus-visible {
-	outline: 2px solid var(--accent-bright);
+a:focus-visible,
+summary:focus-visible {
+	outline: 2px solid var(--accent);
 	outline-offset: 2px;
 }
 
 input[type="email"] {
 	width: 100%;
-	padding: 0.9rem 1rem;
+	padding: 0.8rem 0.9rem;
 	font-family: inherit;
 	font-size: 1rem;
 	color: var(--text);
@@ -218,12 +245,12 @@ hr {
 	margin-bottom: 0.5rem;
 }
 .prose h2 {
-	font-size: 1.35rem;
+	font-size: 1.45rem;
 	margin: 2.5rem 0 0.75rem;
 	color: var(--text);
 }
 .prose h3 {
-	font-size: 1.05rem;
+	font-size: 1.15rem;
 	margin: 1.75rem 0 0.5rem;
 	color: var(--text);
 }

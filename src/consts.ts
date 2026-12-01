@@ -106,7 +106,7 @@ export const SEC_WATCHLIST = [
 	{ role: "EDA", tickers: ["SNPS", "CDNS"] },
 	{ role: "Equipment", tickers: ["ASML"] },
 	{ role: "Hyperscalers", tickers: ["META", "MSFT"] },
-	{ role: "Portfolio holdings", tickers: ["PLTR", "HOOD"] },
+	{ role: "Software & platforms", tickers: ["PLTR", "HOOD"] },
 ];
 
 // NEWS BRIEFS are organized by THESIS THEME, not by ticker. Any company that

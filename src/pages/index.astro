@@ -1,14 +1,22 @@
 ---
+// Home page, editorial redesign (2026-12). Built from the approved mockup
+// (branch design/scorebook-mockup, /mockup-editorial). Audience: active
+// investors with a career outside Wall Street. Education, not picks.
+//
+// Real content only:
+// - News items: News Brief sent Fri Nov 27, 2026, verbatim.
+// - Filing: Filing Digest Nov 27, 2026 (TSM dividend 6-K), verbatim.
+// - RJ's takes and "why": RJ's own words (2026-11-30), lightly edited.
+//   SWAP the Micron take after Dec 9, 2026: it describes a restriction that
+//   ends that day.
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SubscribeForm from '../components/SubscribeForm.astro';
 import {
 	SITE_TITLE,
-	SITE_TAGLINE,
 	SITE_META_TITLE,
 	SITE_DESCRIPTION,
-	LEGAL_ENTITY,
 	PLAN_NAME,
 	PRICE_AMOUNT,
 	PRICE_INTERVAL,
@@ -17,41 +25,56 @@ import {
 	FREE_DAYS,
 	FREE_LABEL,
 	STRIPE_PAYMENT_LINK,
-	FILINGS_CADENCE,
-	NEWS_CADENCE,
-	FILINGS_DAYS_SHORT,
-	NEWS_DAYS_SHORT,
+	CHECKOUT_READY,
 	SEC_WATCHLIST,
 	NEWS_THEMES,
 	SITE_URL,
+	AI_DISCLOSURE_NEWS,
+	AI_DISCLOSURE_FILINGS,
 } from '../consts';
 
-// Counts, derived so the copy can never drift from the lists themselves.
 const secCount = SEC_WATCHLIST.reduce((n, group) => n + group.tickers.length, 0);
-const themeCount = NEWS_THEMES.length;
 
-// Honest proof points for the hero stat strip — specifics in place of the
-// subscriber counts a new product can't yet claim.
-const proofPoints = [
-	{ stat: `${secCount} companies`, label: 'every 8-K, 6-K, 10-Q and 10-K, decoded' },
-	{ stat: `${themeCount} themes`, label: 'news filtered by thesis, not by ticker' },
-	{ stat: 'Set schedule', label: `filings ${FILINGS_DAYS_SHORT}, news ${NEWS_DAYS_SHORT}` },
-	{ stat: 'Source-linked', label: 'every item links to the primary source' },
-];
-
-// One representative brief entry for the homepage teaser. ILLUSTRATIVE — written
-// example of the format, not a real filing; labelled as such on the page. The
-// full, longer sample lives at /sample.
-const teaser = {
-	form: '8-K',
-	company: 'Example Semiconductor Corp.',
-	ticker: 'EXMP',
-	tags: 'Memory/HBM · Core · High · HBM pricing, Supply vs demand',
-	body: 'The filing discloses a multi-year supply agreement for high-bandwidth memory [confirmed]; pricing terms not disclosed. Item 1.01 characterises the agreement as material to the registrant.',
-	filed: '2026-07-21',
+const lead = {
+	section: 'Memory',
+	title: 'Huawei HBM Design Doubles Data Pins of Samsung and SK Hynix AI Memory, Bloomberg Reports',
+	body: 'Reportedly, Huawei has designed its own HBM, the stacked memory that sits beside AI chips and governs how fast they can feed data in. The design reportedly doubles the data pins compared with Samsung and SK Hynix parts, a sign China is working to build AI memory without those suppliers.',
+	source: 'Dawan Africa · also: Wccftech, TradingView, bloomingbit and 1 more',
+	take: "China is playing tactical chess in the AI race. Officially, Beijing says it doesn't need US chips. Meanwhile, Alibaba and Chinese AI labs keep looking for ways to get access to US chip capacity. Between engineering around the limits on top US chips and Huawei's progress in memory, Chinese companies are slowly closing the gap.",
 };
 
-// Page-specific structured data: the subscription product and its offer.
+const rundown: { section: string; title: string; source: string; take?: string; takeSource?: { label: string; url: string } }[] = [
+	{ section: 'Compute', title: 'Nvidia chip buyers told to rule out Chinese renters to buy GPUs, sources say', source: 'CNBC' },
+	{
+		section: 'Memory',
+		title: 'Micron Is Holding $12.7 Billion in Deposits as Gadget Prices Jump',
+		source: 'Business Model Analyst',
+		// Checked 2026-11-30 against Yahoo Finance / 24/7 Wall St (Aug 21, 2026).
+		take: "One thing likely weighing on Micron: under its CHIPS Act agreement, it's limited to small buybacks until December 9. Companies usually buy back their own shares when they're confident about where they're headed. If Micron announces a large buyback after December 9 while demand holds up as forecast, that tells you a lot about how management sees the cycle.",
+		takeSource: { label: 'Yahoo Finance', url: 'https://finance.yahoo.com/markets/stocks/articles/cramer-asked-micron-ceo-december-110435507.html' },
+	},
+	{ section: 'Foundry', title: "Nomura Raises AI Server Outlook; TSMC's CoWoS Capacity Seen Up 80% by 2027", source: 'BigGo Finance' },
+	{ section: 'Power', title: 'Google to fund Ohio Grid upgrades to expand transmission capacity', source: 'W.Media' },
+	{ section: 'Equipment', title: "China's chip expansion stalls on two-year tool waits, and missing parts are to blame", source: 'digitimes' },
+];
+
+const filing = {
+	form: '6-K',
+	company: 'TAIWAN SEMICONDUCTOR MANUFACTURING CO LTD (TSM)',
+	tags: 'Foundry/Packaging · Core theme · Low',
+	body: "This 6-K discloses a minor adjustment to TSMC's previously approved Q2 2026 cash dividend, raising the per-share amount from NT$7.0 to NT$7.00000137 [confirmed] because share reclamation from 2024 restricted stock awards slightly changed shares outstanding between board approval and the record date. The total dividend of NT$181,526,590,469 approved August 11, 2026 is payable January 7, 2027 [confirmed], and the filing describes the change as miniscule and administrative in nature [confirmed].",
+	filed: '2026-11-25',
+	url: 'https://www.sec.gov/Archives/edgar/data/0001046179/000104617926000807/tsm-dividendadjustmentx202.htm',
+};
+
+const faqs = [
+	{ q: 'Is this stock picks or trade alerts?', a: 'No. It tells you what happened and why it matters to the AI buildout. What you do with it is your call. No buy or sell calls, ever.' },
+	{ q: 'What does it cost?', a: `${FREE_DAYS} days free with just your email, no card. After that, ${PRICE_AMOUNT} ${PRICE_INTERVAL}. We email you a link a day or two before the free days end; if you do nothing, the emails simply stop.` },
+	{ q: 'Is a filing summary a substitute for reading the filing?', a: 'No. Every summary links to the filing on SEC EDGAR, and the original always controls. The summary tells you which ones are worth opening.' },
+	{ q: 'Can I cancel?', a: 'Anytime, effective at the end of your billing period. No calls, no guilt trips.' },
+	{ q: 'Is this investment advice?', a: 'No. It is information and education. See the disclaimer below and the Terms of Service.' },
+];
+
 const productSchema = [
 	{
 		'@type': 'Product',
@@ -63,74 +86,8 @@ const productSchema = [
 			price: PRICE_AMOUNT.replace(/[^0-9.]/g, ''),
 			priceCurrency: 'USD',
 			url: `${SITE_URL}/#subscribe`,
-			availability: COMING_SOON
-				? 'https://schema.org/PreOrder'
-				: 'https://schema.org/InStock',
+			availability: COMING_SOON ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
 		},
-	},
-];
-
-const steps = [
-	{
-		n: '1',
-		title: 'Monitor',
-		body: 'Automated watchers check EDGAR filings (8-Ks, 6-Ks, 10-Qs and 10-Ks) before every digest and scan vetted news feeds every weekday morning.',
-	},
-	{
-		n: '2',
-		title: 'Filter & decode',
-		body: 'Filings are sorted by item type and materiality — a §1.01 material agreement isn’t a §5.02 board reshuffle — and summarized in one or two plain-English lines with a direct link to the source document.',
-	},
-	{
-		n: '3',
-		title: 'Deliver',
-		body: `Clean, scannable briefs in your inbox — filing summaries ${FILINGS_CADENCE}, news briefs ${NEWS_CADENCE}. No terminal, no tab-hoarding, no doomscrolling. Read each in five minutes; go deeper only where it’s warranted.`,
-	},
-];
-
-const planFeatures = [
-	`SEC filing summaries ${FILINGS_CADENCE}`,
-	`Curated news briefs ${NEWS_CADENCE}`,
-	'Plain-English materiality notes with source links',
-	'Cancel anytime',
-];
-
-const faqs = [
-	{
-		q: 'Is The Weekend Dugout stock picks or trade alerts?',
-		a: 'No — and deliberately so. The Weekend Dugout tells you what happened and why it’s material. What you do with it is your decision. We report facts and context, never buy/sell calls.',
-	},
-	{
-		q: 'Do I need a finance background?',
-		a: 'Nope. If you can read a text message, you can read the Dugout — every filing is decoded into plain English, and any jargon that survives gets a one-line translation. It’s built for people who want the edge without the terminal or the finance degree.',
-	},
-	{
-		q: 'Is there a free trial?',
-		a: `Yes — ${FREE_DAYS} days free with just your email, no card. You get every News Brief and every Filing Digest. Two days before it ends we’ll email you a link to keep going for ${PRICE_AMOUNT} ${PRICE_INTERVAL}; if you don’t, the emails simply stop.`,
-	},
-	{
-		q: 'Isn’t EDGAR free?',
-		a: 'Completely — and you’re welcome to read a few thousand filings a day yourself. You’re not paying for the data; you’re paying for the filtering, the plain-English decoding, and the five-minute format.',
-	},
-	{
-		q: 'What companies do you cover?',
-		a: `Two different ways. On the SEC side we cover 8-Ks, 6-Ks, 10-Qs and 10-Ks from a fixed watchlist of ${secCount} companies — foundry and packaging (TSM, AMKR), design IP (ARM), memory, compute, EDA and equipment, plus the hyperscalers (META, MSFT) and a couple of portfolio holdings (PLTR, HOOD). The news brief isn’t ticker-locked: it’s filtered by thesis theme — power constraint, capex concentration, HBM pricing and more — so any company moving one of those stories can appear, watchlist or not. Full breakdown in “What we watch” above.`,
-	},
-	{
-		q: 'How is this different from a free filing alert?',
-		a: 'Alerts forward you raw filings and leave the reading to you. We do the opposite: filter thousands of filings down to the material handful, decode each in plain English, tag it against the thesis (layer, materiality, theme), and link the source — so you know what happened and why it matters, not just that something was filed.',
-	},
-	{
-		q: 'How often does it arrive?',
-		a: `SEC filing summaries go out ${FILINGS_CADENCE}, and news briefs ${NEWS_CADENCE}. Filings are checked when each digest is built, so a new filing appears in the next Tuesday or Friday issue — we never guarantee timeliness, and original sources always control.`,
-	},
-	{
-		q: 'Can I cancel?',
-		a: 'Anytime, one click, effective at the end of your billing period. No calls, no guilt trips.',
-	},
-	{
-		q: 'Do you provide investment advice?',
-		a: 'No. This is an informational service. See the full disclaimer below and our Terms of Service.',
 	},
 ];
 ---
@@ -144,36 +101,24 @@ const faqs = [
 		<Header home />
 
 		<main>
-			<!-- Hero -->
-			<section class="hero">
-				<div class="wrap">
-					<p class="eyebrow">{SITE_TAGLINE}</p>
-					<h1>The filings that move the AI trade — decoded in <span class="hl">plain English</span>.</h1>
+			<!-- Hero: pitch on the left, a real front page on the right -->
+			<section class="wrap hero">
+				<div class="pitch">
+					<p class="eyebrow">For investors with a day job</p>
+					<h1>Stay current on the AI trade without leaving your day job.</h1>
 					<p class="lede">
-						Every 8-K from the 14 companies that run the AI buildout, plus the headlines that matter —
-						filtered for what moves the AI trade, summarized in plain English, and delivered to your inbox. Built by a
-						trader who got tired of finding out last.
+						A five-minute News Brief every weekday morning on the chips, memory, power and money
+						behind AI. A Filing Digest every Tuesday and Friday on what {secCount} key companies told
+						the SEC. Written for people who know the players and don&rsquo;t have all day.
 					</p>
-					<div class="hero-form">
-						<SubscribeForm cta={FREE_LABEL} />
+					<SubscribeForm cta={FREE_LABEL} source="hero" />
+					<div class="stance">
+						<p class="stance-head">Education, not picks.</p>
+						<p>
+							Every item explains what happened and why it matters to the AI buildout, with a link
+							to the source. No buy or sell calls, no price targets. What you do with it is your call.
+						</p>
 					</div>
-					<p class="welcome">
-						No terminal, no finance degree, no jargon. If you can read a text, you can read the
-						Dugout — we do the reading, you get the edge.
-					</p>
-					<p class="secondary-cta">
-						<a href="#sample">See what a brief looks like →</a>
-					</p>
-					<ul class="proof" aria-label="What you get">
-						{
-							proofPoints.map((point) => (
-								<li>
-									<span class="proof-stat">{point.stat}</span>
-									<span class="proof-label">{point.label}</span>
-								</li>
-							))
-						}
-					</ul>
 					{
 						LAUNCH_OFFER && (
 							<p class="offer">
@@ -182,193 +127,190 @@ const faqs = [
 						)
 					}
 				</div>
+
+				<article id="issue" class="frontpage" aria-label="Excerpt from a real News Brief">
+					<div class="fp-head">
+						<span>News Brief</span>
+						<span>Friday, November 27, 2026</span>
+					</div>
+					<p class="fp-section">{lead.section}</p>
+					<h2 class="fp-lead">{lead.title}</h2>
+					<p class="fp-body">{lead.body}</p>
+					<p class="fp-source">{lead.source}</p>
+
+					<aside class="take" aria-label="RJ's take">
+						<p class="take-label">RJ&rsquo;s take</p>
+						<p class="take-text">{lead.take}</p>
+					</aside>
+
+					<p class="fp-also">Also in this issue</p>
+					<ol class="fp-list">
+						{
+							rundown.map((r) => (
+								<li>
+									<span class="fp-tag">{r.section}</span> {r.title} <span class="fp-src">{r.source}</span>
+									{r.take && (
+										<aside class="take take-small" aria-label="RJ's take">
+											<p class="take-label">RJ&rsquo;s take</p>
+											<p class="take-text">{r.take}</p>
+											{r.takeSource && (
+												<p class="take-src">
+													Source: <a href={r.takeSource.url} target="_blank" rel="noopener">{r.takeSource.label}</a>
+												</p>
+											)}
+										</aside>
+									)}
+								</li>
+							))
+						}
+					</ol>
+					<p class="fp-note">
+						News items as sent on Nov 27, unedited (16 in the full issue). RJ&rsquo;s takes were written
+						afterwards for this page. <a href="/sample">See a full sample issue</a>.
+					</p>
+				</article>
 			</section>
 
-			<!-- The problem -->
-			<section id="problem" class="band">
-				<div class="wrap narrow">
-					<p class="eyebrow">The problem</p>
-					<h2>The information is public. The edge is in the filtering.</h2>
-					<p>
-						Every trading day, thousands of filings hit SEC EDGAR. A handful are material: the
-						surprise CEO exit, the amended credit agreement, the 8-K quietly disclosing a lost
-						customer. The rest is noise. Institutions pay teams to read them the moment they land.
-						Retail traders find out when it&rsquo;s already in the price.
-					</p>
-					<p>
-						{SITE_TITLE} closes that gap with automation: scheduled EDGAR checks, materiality filtering,
-						and a plain-English digest that tells you what was filed, why it matters, and where to read
-						the original — plus a curated stream of market news headlines so the context arrives with
-						the catalyst.
-					</p>
+			<!-- Two products -->
+			<section id="how" class="band">
+				<div class="wrap section">
+					<h2>Two emails, on a fixed schedule</h2>
+					<div class="products">
+						<div>
+							<p class="product-when">Every weekday morning</p>
+							<h3>News Brief</h3>
+							<p>
+								The headlines moving the AI buildout, grouped by part of the stack: foundry, memory,
+								compute, equipment, power. Each one explained in two or three sentences, with a link
+								to the original reporting. Not tied to tickers: any company moving one of the
+								stories below can show up.
+							</p>
+						</div>
+						<div>
+							<p class="product-when">Tuesday and Friday</p>
+							<h3>Filing Digest</h3>
+							<p>
+								Every 8-K and 6-K from the {secCount} companies we watch, summarized and tagged by how
+								much it matters. 10-Qs and 10-Ks are linked. Most filings are routine, and the digest
+								says so, so you know which ones are worth opening.
+							</p>
+						</div>
+					</div>
+
+					<div class="filing">
+						<p class="filing-label">From the Filing Digest, Friday, November 27</p>
+						<p class="filing-head"><span class="form">{filing.form}</span> {filing.company}</p>
+						<p class="filing-tags">{filing.tags}</p>
+						<p>{filing.body}</p>
+						<p class="filing-meta">
+							Filed {filing.filed} · <a href={filing.url} target="_blank" rel="noopener">View filing on EDGAR</a>
+						</p>
+					</div>
 				</div>
 			</section>
 
-			<!-- How it works -->
-			<section id="how" class="band alt">
-				<div class="wrap">
-					<p class="eyebrow">How it works</p>
-					<h2>Three moving parts.</h2>
-					<div class="cards">
-						{
-							steps.map((step) => (
-								<article class="card">
-									<p class="tag">{step.n}</p>
-									<h3>{step.title}</h3>
-									<p>{step.body}</p>
-								</article>
-							))
-						}
+			<!-- About RJ -->
+			<section id="about" class="wrap section about">
+				<img
+					class="portrait"
+					src="/brand/rj.jpg"
+					alt="RJ, who started The Weekend Dugout"
+					width="900"
+					height="1350"
+					loading="lazy"
+				/>
+				<div>
+					<p class="eyebrow">Who&rsquo;s behind it</p>
+					<h2>Not on the trading floor. Not in the stands either.</h2>
+					<div class="why">
+						<p>
+							I started The Weekend Dugout for people who are short on time: career dads and moms,
+							second- and third-shift workers, and everyday people who follow Wall Street. They hear
+							what they &ldquo;should&rdquo; invest in on X and YouTube, and they&rsquo;d rather do the
+							research themselves.
+						</p>
+						<p>
+							The problem is there&rsquo;s never enough time in the day to keep up with the AI news, the
+							geopolitical impacts and the shifts in market sentiment all at once. That&rsquo;s where the
+							Dugout comes in. We give a balanced read on the latest AI news cycle, so the Wall Street
+							hobbyist stays informed and gets more of their time back.
+						</p>
+						<p class="sig">RJ</p>
 					</div>
+					<p class="byline"><strong>RJ</strong> · Network engineer · Dad with a day job</p>
 				</div>
 			</section>
 
 			<!-- Coverage -->
 			<section id="coverage" class="band">
-				<div class="wrap">
-					<p class="eyebrow">What we watch</p>
-					<h2>One thesis, two feeds.</h2>
-					<p class="lede">
-						The SEC filings we scan come from a fixed watchlist. The news we surface is filtered by
-						theme — so the companies in it shift with the story, but the questions never do.
-					</p>
-
-					<div class="watch-block">
-						<p class="watch-head">
-							SEC filings <span>The key filings from {secCount} companies</span>
-						</p>
-						<div class="coverage-grid">
-							{
-								SEC_WATCHLIST.map((group) => (
-									<article class="coverage-cell">
-										<p class="coverage-layer">{group.role}</p>
-										<ul class="coverage-tickers">
-											{group.tickers.map((t) => (
-												<li>{t}</li>
-											))}
-										</ul>
-									</article>
-								))
-							}
-						</div>
-					</div>
-
-					<div class="watch-block">
-						<p class="watch-head">
-							News briefs <span>Filtered by {themeCount} thesis themes, not by ticker</span>
-						</p>
-						<ul class="themes">
-							{
-								NEWS_THEMES.map((theme) => (
-									<li>
-										<span class="theme-name">{theme.name}</span>
-										<span class="theme-blurb">{theme.blurb}</span>
-									</li>
-								))
-							}
-						</ul>
-						<p class="coverage-note">
-							Any company that moves a theme can appear — a utility, a hyperscaler, a pipeline
-							operator — not just the watchlist. That&rsquo;s the point: the thesis is the filter,
-							not the ticker.
-						</p>
-					</div>
-				</div>
-			</section>
-
-			<!-- Sample teaser -->
-			<section id="sample" class="band alt">
-				<div class="wrap narrow">
-					<p class="eyebrow">What lands in your inbox</p>
-					<h2>A filing, decoded in two lines.</h2>
-					<p class="lede">
-						What was filed, the tags that place it in the thesis, one or two plain-English lines, and
-						a link to the source. Read it in five minutes; go deeper only where it&rsquo;s warranted.
-					</p>
-					<div class="teaser-card">
-						<p class="teaser-flag">Illustrative example — a written demonstration of the format, not a real filing.</p>
-						<article class="teaser-entry">
-							<p class="teaser-head">
-								<strong>{teaser.form}</strong> — {teaser.company} ({teaser.ticker})
-							</p>
-							<p class="teaser-tags">{teaser.tags}</p>
-							<p class="teaser-body">{teaser.body}</p>
-							<p class="teaser-foot">Filed: {teaser.filed} · <span>View filing</span></p>
-						</article>
-					</div>
-					<p class="secondary-cta">
-						<a href="/sample">See a full sample issue →</a>
-					</p>
-				</div>
-			</section>
-
-			<!-- Pricing -->
-			<section id="pricing" class="band">
-				<div class="wrap">
-					<div id="subscribe" class="pricing">
+				<div class="wrap section">
+					<h2>What we watch</h2>
+					<div class="coverage">
 						<div>
-							<p class="eyebrow">Pricing</p>
-							<h2>One plan. Cancel anytime.</h2>
-							<p class="lede">
+							<p class="col-label">Filing Digest: {secCount} companies</p>
+							<dl class="watch">
 								{
-									COMING_SOON
-										? 'Sign-ups open in a few days. Pricing below is what it will be at launch.'
-										: `Try it free for ${FREE_DAYS} days — just your email, no card. Every News Brief and Filing Digest starts on the next send day. Keep going for ${PRICE_AMOUNT} ${PRICE_INTERVAL}, or don’t, and the emails simply stop.`
+									SEC_WATCHLIST.map((g) => (
+										<div>
+											<dt>{g.role}</dt>
+											<dd>{g.tickers.join(' · ')}</dd>
+										</div>
+									))
 								}
-							</p>
-							<SubscribeForm cta={FREE_LABEL} />
+							</dl>
 						</div>
-						<aside class="price-card">
-							<p class="plan">{PLAN_NAME}</p>
-							<p class="trial-badge">{FREE_DAYS} days free, no card</p>
-							<p class="amount">then {PRICE_AMOUNT}<span>{PRICE_INTERVAL}</span></p>
-							<ul>
-								{planFeatures.map((feature) => <li>{feature}</li>)}
+						<div>
+							<p class="col-label">News Brief: five open questions</p>
+							<ul class="themes">
+								{
+									NEWS_THEMES.map((t) => (
+										<li>
+											<strong>{t.name}</strong>
+											<span>{t.blurb}</span>
+										</li>
+									))
+								}
 							</ul>
-							{
-								LAUNCH_OFFER && (
-									<p class="offer-note">
-										{LAUNCH_OFFER.text} — {LAUNCH_OFFER.deadline}. Apply the code at checkout.
-									</p>
-								)
-							}
-							<p class="secured">
-								Already sure? <a href={STRIPE_PAYMENT_LINK}>Subscribe now</a>. Payments handled securely by Stripe.
-							</p>
-						</aside>
+						</div>
 					</div>
 				</div>
 			</section>
 
-			<!-- Credibility -->
-			<section id="about" class="band alt">
-				<div class="wrap narrow">
-					<p class="eyebrow">Who builds this</p>
-					<h2>Built by a practitioner, not a content farm.</h2>
-					<p>
-						{SITE_TITLE} is a product of {LEGAL_ENTITY}, built by a software engineer and active trader
-						who wanted one thing: the material facts, fast, without the noise. The same automation that
-						powers his own process now powers yours.
-					</p>
-				</div>
-			</section>
-
-			<!-- FAQ -->
-			<section id="faq" class="band">
-				<div class="wrap narrow">
-					<p class="eyebrow">FAQ</p>
-					<h2>Questions.</h2>
-					<div class="faq">
+			<!-- Join -->
+			<section id="subscribe" class="wrap section">
+				<div class="join-card">
+					<div>
+						<h2>Try it for two weeks</h2>
+						<p class="join-sub">Every News Brief and every Filing Digest. Just your email, no card.</p>
+						<SubscribeForm cta={FREE_LABEL} source="pricing" />
+					</div>
+					<div class="price">
+						<p class="price-num">{PRICE_AMOUNT}</p>
+						<p class="price-per">{PRICE_INTERVAL} after the free two weeks</p>
 						{
-							faqs.map((item) => (
-								<details>
-									<summary>{item.q}</summary>
-									<p>{item.a}</p>
-								</details>
-							))
+							CHECKOUT_READY && (
+								<a href={STRIPE_PAYMENT_LINK}>Already sure? Subscribing now starts billing today.</a>
+							)
 						}
 					</div>
 				</div>
+			</section>
+
+			<section class="wrap section faq">
+				<h2>Questions</h2>
+				{
+					faqs.map((f) => (
+						<details>
+							<summary>{f.q}</summary>
+							<p>{f.a}</p>
+						</details>
+					))
+				}
+			</section>
+
+			<section class="wrap disclosures">
+				<p>{AI_DISCLOSURE_NEWS}</p>
+				<p>{AI_DISCLOSURE_FILINGS}</p>
 			</section>
 		</main>
 
@@ -377,413 +319,397 @@ const faqs = [
 </html>
 
 <style>
-	/* Hero */
-	.hero {
-		position: relative;
-		padding: 6rem 0 5rem;
-		overflow: hidden;
+	.section {
+		padding-top: 4.5rem;
+		padding-bottom: 4.5rem;
 	}
-	.hero::before {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background:
-			radial-gradient(60ch 40ch at 15% -10%, rgba(77, 159, 255, 0.16), transparent 70%),
-			radial-gradient(46ch 34ch at 88% 4%, rgba(251, 191, 36, 0.1), transparent 70%),
-			radial-gradient(50ch 40ch at 70% 0%, rgba(52, 211, 153, 0.06), transparent 70%);
-		pointer-events: none;
-	}
-	.hero .wrap {
-		position: relative;
-	}
-	.hero h1 {
-		margin-bottom: 1.25rem;
-		max-width: 18ch;
-	}
-	.hero-form {
-		margin-top: 2rem;
-	}
-	.welcome {
-		margin: 1.5rem 0 0;
-		max-width: 52ch;
-		font-size: 1rem;
-		line-height: 1.6;
-		color: var(--text-muted);
-	}
-	.secondary-cta {
-		margin: 0.75rem 0 0;
-		font-size: 0.9rem;
-	}
-	.offer {
-		display: inline-block;
-		margin: 2rem 0 0;
-		padding: 0.6rem 1rem;
-		font-size: 0.85rem;
-		color: var(--text-muted);
-		background: rgba(52, 211, 153, 0.07);
-		border: 1px solid rgba(52, 211, 153, 0.25);
-		border-radius: 8px;
-	}
-	.offer strong {
-		color: var(--signal);
+	.hero > *,
+	.products > *,
+	.coverage > *,
+	.about > *,
+	.join-card > * {
+		min-width: 0;
 	}
 
-	/* Hero proof strip */
-	.proof {
-		list-style: none;
-		margin: 2.75rem 0 0;
-		padding: 2rem 0 0;
-		border-top: 1px solid var(--border);
+	/* Hero */
+	.hero {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-		gap: 1.5rem 2rem;
+		grid-template-columns: 1fr 1fr;
+		gap: 4rem;
+		padding-top: 4rem;
+		padding-bottom: 4.5rem;
+		align-items: start;
 	}
-	.proof li {
+	.lede {
+		margin: 1.2rem 0 1.8rem;
+	}
+	.stance {
+		margin-top: 2.6rem;
+		padding-top: 1.4rem;
+		border-top: 1px solid var(--border);
+		max-width: 46ch;
+	}
+	.stance-head {
+		font-family: var(--font-serif);
+		font-size: 1.3rem;
+		font-weight: 600;
+		margin: 0 0 0.3rem;
+	}
+	.stance p:last-child {
+		color: var(--text-muted);
+		font-size: 0.98rem;
+		margin: 0;
+	}
+	.offer {
+		margin-top: 1.5rem;
+		font-size: 0.95rem;
+		color: var(--text-muted);
+	}
+
+	/* Front page card */
+	.frontpage {
+		background: #fff;
+		border: 1px solid var(--border);
+		padding: 1.6rem 1.7rem 1.3rem;
+		box-shadow: 0 18px 40px -28px rgba(30, 30, 20, 0.35);
+	}
+	.fp-head {
 		display: flex;
-		flex-direction: column;
-		gap: 0.15rem;
-	}
-	.proof-stat {
+		justify-content: space-between;
+		gap: 1rem;
 		font-family: var(--font-mono);
-		font-size: 1.05rem;
-		font-weight: 700;
-		color: var(--text);
-		letter-spacing: -0.01em;
+		font-size: 0.75rem;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--text-muted);
+		border-top: 3px double var(--text);
+		border-bottom: 1px solid var(--text);
+		padding: 0.45rem 0;
+		margin-bottom: 1.2rem;
 	}
-	.proof-label {
-		font-size: 0.82rem;
-		line-height: 1.45;
+	.fp-section,
+	.fp-also {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--accent);
+		margin: 0 0 0.4rem;
+	}
+	.fp-lead {
+		font-size: 1.5rem;
+		font-weight: 700;
+	}
+	.fp-body {
+		font-family: var(--font-serif);
+		font-size: 1.08rem;
+		margin: 0 0 0.4rem;
+	}
+	.fp-source {
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
 		color: var(--text-dim);
+		margin: 0 0 1.1rem;
+	}
+	.take {
+		border-left: 3px solid var(--accent);
+		background: #f3f7f4;
+		padding: 0.7rem 0.9rem;
+		margin: 0 0 1.3rem;
+	}
+	.take-label {
+		font-family: var(--font-serif);
+		font-style: italic;
+		font-weight: 600;
+		margin: 0 0 0.2rem;
+		color: var(--accent-bright);
+	}
+	.take-text {
+		font-family: var(--font-serif);
+		font-size: 1rem;
+		line-height: 1.5;
+		margin: 0;
+	}
+	.take-small {
+		margin: 0.6rem 0 0.2rem;
+	}
+	.take-small .take-text {
+		font-size: 0.95rem;
+	}
+	.take-src {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		color: var(--text-dim);
+		margin: 0.4rem 0 0;
+	}
+	.fp-also {
+		border-top: 1px solid var(--border);
+		padding-top: 0.9rem;
+	}
+	.fp-list {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+	.fp-list li {
+		font-family: var(--font-serif);
+		font-size: 0.98rem;
+		line-height: 1.35;
+		padding: 0.5rem 0;
+		border-bottom: 1px solid #eee8dc;
+	}
+	.fp-tag {
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		text-transform: uppercase;
+		color: var(--text-dim);
+		margin-right: 0.3rem;
+	}
+	.fp-src {
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		color: var(--text-dim);
+		white-space: nowrap;
+	}
+	.fp-note {
+		font-size: 0.78rem;
+		color: var(--text-dim);
+		margin: 0.8rem 0 0;
 	}
 
 	/* Bands */
 	.band {
-		padding: 5rem 0;
+		background: var(--bg-panel);
 		border-top: 1px solid var(--border);
+		border-bottom: 1px solid var(--border);
 	}
-	.band.alt {
-		background: var(--bg-elevated);
+	.products {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 3rem;
+		margin: 1.6rem 0 2.5rem;
 	}
-	.band h2 {
-		margin-bottom: 1.5rem;
-	}
-	.narrow {
-		max-width: 68ch;
-	}
-	.narrow p {
+	.products p {
 		color: var(--text-muted);
 	}
-
-	/* How it works */
-	.cards {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-		gap: 1.25rem;
-		margin-top: 2.5rem;
-	}
-	.card {
-		padding: 1.75rem;
-		background: var(--bg-panel);
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-	}
-	.card .tag {
+	.products .product-when {
 		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		color: var(--signal);
-		margin-bottom: 0.75rem;
+		font-size: 0.78rem;
+		color: var(--accent);
+		margin: 0 0 0.3rem;
 	}
-	.card h3 {
-		margin-bottom: 0.6rem;
+	.products h3 {
+		font-size: 1.45rem;
 	}
-	.card p:last-child {
+	.filing {
+		background: #fff;
+		border: 1px solid var(--border);
+		padding: 1.4rem 1.6rem;
+		max-width: 820px;
+		font-size: 0.97rem;
+	}
+	.filing-label {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--text-dim);
+		margin: 0 0 0.8rem;
+	}
+	.filing-head {
+		font-weight: 700;
 		margin: 0;
+	}
+	.form {
+		font-family: var(--font-mono);
+		background: var(--text);
+		color: #fff;
+		padding: 0.05rem 0.4rem;
+		font-size: 0.8rem;
+		margin-right: 0.3rem;
+	}
+	.filing-tags {
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		color: var(--accent);
+		margin: 0.2rem 0 0.8rem;
+	}
+	.filing-meta {
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		color: var(--text-dim);
+		margin: 0;
+	}
+
+	/* About */
+	.about {
+		display: grid;
+		grid-template-columns: 320px 1fr;
+		gap: 3.5rem;
+		align-items: start;
+	}
+	.portrait {
+		width: 100%;
+		height: auto;
+		aspect-ratio: 4 / 5;
+		object-fit: cover;
+		object-position: 50% 15%;
+		border-radius: 3px;
+	}
+	.why {
+		font-family: var(--font-serif);
+		font-size: 1.25rem;
+		line-height: 1.55;
+		margin: 1.2rem 0 1rem;
+		max-width: 60ch;
+	}
+	.sig {
+		font-style: italic;
+		font-weight: 600;
+		color: var(--accent-bright);
+	}
+	.byline {
 		font-size: 0.95rem;
 		color: var(--text-muted);
 	}
 
 	/* Coverage */
-	.watch-block {
-		margin-top: 2.75rem;
-	}
-	.watch-head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0.75rem;
-		margin: 0 0 0.25rem;
-		font-size: 1.15rem;
-		font-weight: 700;
-		color: var(--text);
-	}
-	.watch-head span {
-		font-family: var(--font-mono);
-		font-size: 0.72rem;
-		font-weight: 400;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--text-dim);
-	}
-	.coverage-grid {
+	.coverage {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-		gap: 1rem;
-		margin-top: 1.25rem;
+		grid-template-columns: 1fr 1fr;
+		gap: 3.5rem;
+		margin-top: 1.5rem;
 	}
-	.coverage-cell {
-		padding: 1.25rem 1.4rem;
-		background: var(--bg-panel);
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-		transition: border-color 0.15s ease;
-	}
-	.coverage-cell:hover {
-		border-color: var(--border-bright);
-	}
-	.coverage-layer {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		margin: 0 0 0.9rem;
-		font-size: 0.8rem;
-		font-weight: 700;
-		letter-spacing: 0.02em;
-		text-transform: uppercase;
-		color: var(--text-muted);
-	}
-	.coverage-tickers {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
-	.coverage-tickers li {
-		font-family: var(--font-mono);
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--text);
-		background: var(--bg-elevated);
-		border: 1px solid var(--border);
-		border-radius: 6px;
-		padding: 0.3rem 0.55rem;
-	}
-	.themes {
-		list-style: none;
-		margin: 1.25rem 0 0;
-		padding: 0;
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-		gap: 0.75rem;
-	}
-	.themes li {
-		display: flex;
-		flex-direction: column;
-		gap: 0.2rem;
-		padding: 1rem 1.25rem;
-		background: var(--bg-panel);
-		border: 1px solid var(--border);
-		border-left: 2px solid var(--signal);
-		border-radius: 8px;
-	}
-	.theme-name {
-		font-family: var(--font-mono);
-		font-size: 0.8rem;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-		color: var(--accent-bright);
-	}
-	.theme-blurb {
-		font-size: 0.9rem;
-		line-height: 1.5;
-		color: var(--text-muted);
-	}
-	.coverage-note {
-		margin: 1.5rem 0 0;
-		font-size: 0.9rem;
-		line-height: 1.6;
-		color: var(--text-dim);
-		max-width: 70ch;
-	}
-
-	/* Sample teaser */
-	.teaser-card {
-		margin-top: 2.5rem;
-		background: var(--bg-panel);
-		border: 1px solid var(--border-bright);
-		border-radius: var(--radius);
-		overflow: hidden;
-	}
-	.teaser-flag {
-		margin: 0;
-		padding: 0.7rem 1.5rem;
-		font-size: 0.75rem;
-		line-height: 1.5;
-		color: var(--text-dim);
-		background: rgba(250, 204, 21, 0.06);
-		border-bottom: 1px solid var(--border);
-	}
-	.teaser-entry {
-		padding: 1.5rem;
-	}
-	.teaser-entry p {
-		margin: 0 0 0.5rem;
-	}
-	.teaser-head {
-		font-size: 0.98rem;
-		color: var(--text);
-	}
-	.teaser-tags {
+	.col-label {
 		font-family: var(--font-mono);
 		font-size: 0.78rem;
 		color: var(--accent);
+		margin: 0 0 0.8rem;
 	}
-	.teaser-body {
-		font-size: 0.92rem;
-		color: var(--text-muted);
-	}
-	.teaser-foot {
-		margin: 0 !important;
-		font-size: 0.78rem;
-		color: var(--text-dim);
-	}
-	.teaser-foot span {
-		text-decoration: underline dotted;
-	}
-
-	/* Pricing */
-	.pricing {
-		display: grid;
-		grid-template-columns: 1.2fr 0.8fr;
-		gap: 3rem;
-		align-items: start;
-	}
-	.pricing .lede {
-		margin-bottom: 2rem;
-	}
-	.price-card {
-		padding: 2rem;
-		background: var(--bg-panel);
-		border: 1px solid var(--border-bright);
-		border-radius: var(--radius);
-	}
-	.plan {
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: var(--accent);
-		margin-bottom: 0.75rem;
-	}
-	.trial-badge {
-		display: inline-block;
-		font-size: 0.8rem;
-		font-weight: 600;
-		color: var(--accent-bright);
-		background: rgba(52, 211, 153, 0.12);
-		border: 1px solid var(--border-bright);
-		border-radius: 999px;
-		padding: 0.25rem 0.7rem;
-		margin-bottom: 0.75rem;
-	}
-	.amount {
-		font-size: 2.75rem;
-		font-weight: 700;
-		color: #fff;
-		line-height: 1;
-		margin-bottom: 1.5rem;
-	}
-	.amount span {
-		display: block;
-		font-size: 0.85rem;
-		font-weight: 400;
-		color: var(--text-dim);
-		margin-top: 0.5rem;
-	}
-	.price-card ul {
-		list-style: none;
-		margin: 0 0 1.5rem;
-		padding: 0;
-		font-size: 0.9rem;
-		color: var(--text-muted);
-	}
-	.price-card li {
-		padding: 0.5rem 0 0.5rem 1.5rem;
-		position: relative;
-		border-top: 1px solid var(--border);
-	}
-	.price-card li::before {
-		content: '';
-		position: absolute;
-		left: 0;
-		top: 1.05rem;
-		width: 6px;
-		height: 6px;
-		border-radius: 50%;
-		background: var(--signal);
-	}
-	.offer-note {
-		font-size: 0.8rem;
-		color: var(--signal);
-		margin-bottom: 1rem;
-	}
-	.secured {
+	.watch {
 		margin: 0;
-		font-size: 0.78rem;
-		color: var(--text-dim);
 	}
-
-	/* FAQ */
-	.faq {
-		border-top: 1px solid var(--border);
-	}
-	details {
-		border-bottom: 1px solid var(--border);
-	}
-	summary {
-		padding: 1.1rem 0;
-		font-weight: 700;
-		font-size: 1rem;
-		color: var(--text);
-		cursor: pointer;
-		list-style: none;
+	.watch div {
 		display: flex;
 		justify-content: space-between;
 		gap: 1rem;
-		align-items: center;
+		padding: 0.55rem 0;
+		border-bottom: 1px solid var(--border);
 	}
-	summary::-webkit-details-marker {
-		display: none;
-	}
-	summary::after {
-		content: '+';
-		font-family: var(--font-mono);
-		color: var(--accent);
-		flex: none;
-	}
-	details[open] summary::after {
-		content: '−';
-	}
-	details p {
-		margin: 0 0 1.25rem;
-		font-size: 0.95rem;
+	.watch dt {
 		color: var(--text-muted);
-		max-width: 70ch;
+	}
+	.watch dd {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-weight: 600;
+		font-size: 0.92rem;
+		text-align: right;
+	}
+	.themes {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+	.themes li {
+		padding: 0.55rem 0;
+		border-bottom: 1px solid var(--border);
+	}
+	.themes strong {
+		font-family: var(--font-serif);
+		font-size: 1.1rem;
+		display: block;
+	}
+	.themes span {
+		color: var(--text-muted);
+		font-size: 0.95rem;
 	}
 
-	@media (max-width: 860px) {
-		.pricing {
+	/* Join */
+	.join-card {
+		display: grid;
+		grid-template-columns: 1.4fr 0.6fr;
+		gap: 3rem;
+		align-items: center;
+		border: 1px solid var(--border);
+		background: #fff;
+		padding: 2.4rem;
+	}
+	.join-sub {
+		color: var(--text-muted);
+		margin: 0 0 1.4rem;
+	}
+	.price {
+		border-left: 1px solid var(--border);
+		padding-left: 2rem;
+		font-size: 0.85rem;
+	}
+	.price-num {
+		font-family: var(--font-serif);
+		font-size: 3rem;
+		font-weight: 600;
+		margin: 0;
+		line-height: 1;
+	}
+	.price-per {
+		color: var(--text-muted);
+		margin: 0.3rem 0 1rem;
+	}
+
+	/* FAQ */
+	.faq details {
+		border-bottom: 1px solid var(--border);
+		padding: 0.9rem 0;
+		max-width: 780px;
+	}
+	.faq summary {
+		font-family: var(--font-serif);
+		font-size: 1.15rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.faq details p {
+		color: var(--text-muted);
+		margin: 0.6rem 0 0;
+	}
+
+	.disclosures {
+		padding-bottom: 3rem;
+		font-size: 0.75rem;
+		color: var(--text-dim);
+		max-width: var(--maxw);
+	}
+	.disclosures p {
+		max-width: 90ch;
+	}
+
+	@media (max-width: 880px) {
+		.hero,
+		.products,
+		.coverage,
+		.about,
+		.join-card {
 			grid-template-columns: 1fr;
+		}
+		.hero {
 			gap: 2.5rem;
 		}
-	}
-	@media (max-width: 720px) {
-		.hero {
-			padding: 4rem 0 3.5rem;
+		.about .portrait {
+			max-width: 260px;
 		}
-		.band {
-			padding: 3.5rem 0;
+		.price {
+			border-left: none;
+			padding-left: 0;
+			border-top: 1px solid var(--border);
+			padding-top: 1.2rem;
+		}
+	}
+	@media (max-width: 480px) {
+		.frontpage {
+			padding: 1.2rem;
+		}
+		.join-card {
+			padding: 1.4rem;
 		}
 	}
 </style>

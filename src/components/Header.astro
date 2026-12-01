@@ -23,17 +23,17 @@ const ctaLabel = COMING_SOON ? 'Coming soon' : FREE_LABEL;
 	}
 	<div class="wrap bar">
 		<a class="brand" href="/">
-			<Logo class="brand-mark" size={26} />
+			<Logo class="brand-mark" size={36} />
 			<span class="brand-name">The Weekend Dugout</span>
 		</a>
 		<nav>
 			{
 				home ? (
 					<>
-						<a href="#how">How it works</a>
+						<a href="#issue">Today&rsquo;s issue</a>
 						<a href="#coverage">Coverage</a>
+						<a href="#about">About</a>
 						<a href="/sample">Sample</a>
-						<a href="#pricing">Pricing</a>
 						<a class="cta" href="#subscribe">
 							{ctaLabel}
 						</a>
@@ -54,12 +54,12 @@ const ctaLabel = COMING_SOON ? 'Coming soon' : FREE_LABEL;
 		top: 0;
 		z-index: 20;
 		border-bottom: 1px solid var(--border);
-		background: rgba(10, 13, 20, 0.85);
-		backdrop-filter: blur(12px);
+		background: rgba(250, 247, 241, 0.94);
+		backdrop-filter: blur(8px);
 	}
 	.notice {
 		border-bottom: 1px solid var(--border);
-		background: rgba(52, 211, 153, 0.08);
+		background: var(--accent-dim);
 		color: var(--text);
 		font-size: 0.85rem;
 		line-height: 1.5;
@@ -71,61 +71,64 @@ const ctaLabel = COMING_SOON ? 'Coming soon' : FREE_LABEL;
 		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
-		height: 64px;
+		height: 72px;
 	}
 	.brand {
 		display: flex;
 		align-items: center;
-		gap: 0.55rem;
-		font-weight: 700;
-		font-size: 1.05rem;
-		letter-spacing: -0.01em;
+		gap: 0.6rem;
 		color: var(--text);
+		text-decoration: none;
 	}
 	.brand:hover {
+		color: var(--text);
 		text-decoration: none;
-		color: #fff;
 	}
 	.brand-mark {
 		flex: none;
-		filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.35));
 	}
 	.brand-name {
+		font-family: var(--font-serif);
+		font-weight: 700;
+		font-size: 1.4rem;
+		letter-spacing: -0.01em;
 		line-height: 1;
 	}
 	nav {
 		display: flex;
 		align-items: center;
-		gap: 1.75rem;
-		font-size: 0.9rem;
+		gap: 1.5rem;
+		font-size: 0.95rem;
 	}
 	nav a {
 		color: var(--text-muted);
+		text-decoration: none;
 	}
 	nav a:hover {
 		color: var(--text);
-		text-decoration: none;
 	}
-	.cta {
-		padding: 0.5rem 1.1rem;
-		border-radius: 8px;
+	nav a.cta {
+		padding: 0.45rem 1rem;
+		border-radius: var(--radius);
 		font-weight: 700;
-		color: var(--gold-ink);
-		background: var(--gold);
-		box-shadow: 0 4px 14px -6px rgba(251, 191, 36, 0.6);
-		transition:
-			background 0.15s ease,
-			box-shadow 0.15s ease;
+		color: #fff;
+		background: var(--accent);
 	}
-	.cta:hover {
-		color: var(--gold-ink);
-		background: var(--gold-bright);
-		text-decoration: none;
-		box-shadow: 0 6px 18px -6px rgba(251, 191, 36, 0.75);
+	nav a.cta:hover {
+		color: #fff;
+		background: var(--accent-bright);
 	}
-	@media (max-width: 620px) {
+	@media (max-width: 760px) {
 		nav a:not(.cta) {
 			display: none;
+		}
+		.brand-name {
+			font-size: 1.2rem;
+		}
+		nav a.cta {
+			white-space: nowrap;
+			padding: 0.4rem 0.75rem;
+			font-size: 0.9rem;
 		}
 	}
 </style>
