@@ -11,7 +11,7 @@ export const prerender = false;
 // (mail scanners open links); only the button below confirms.
 const token = (Astro.url.searchParams.get('t') ?? '').trim().toLowerCase();
 const valid = TOKEN_RE.test(token);
-Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+Astro.response.headers.set('Referrer-Policy', 'same-origin');
 Astro.response.headers.set('Cache-Control', 'no-store');
 ---
 
@@ -20,7 +20,7 @@ Astro.response.headers.set('Cache-Control', 'no-store');
 	<head>
 		<BaseHead title={`Confirm your email — ${SITE_TITLE}`} description={`Confirm your email for ${SITE_TITLE}.`} />
 		<meta name="robots" content="noindex" />
-		<meta name="referrer" content="no-referrer" />
+		<meta name="referrer" content="same-origin" />
 	</head>
 	<body>
 		<Header />

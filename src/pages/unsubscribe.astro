@@ -12,7 +12,7 @@ export const prerender = false;
 const q = Astro.url.searchParams;
 const token = (q.get('t') ?? '').trim().toLowerCase();
 const view = q.get('done') ? 'done' : q.get('sent') ? 'sent' : TOKEN_RE.test(token) ? 'link' : 'form';
-Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+Astro.response.headers.set('Referrer-Policy', 'same-origin');
 Astro.response.headers.set('Cache-Control', 'no-store');
 const mail = `mailto:${CONTACT_EMAIL}`;
 ---
@@ -22,7 +22,7 @@ const mail = `mailto:${CONTACT_EMAIL}`;
 	<head>
 		<BaseHead title={`Unsubscribe — ${SITE_TITLE}`} description={`Stop receiving ${SITE_TITLE} emails.`} />
 		<meta name="robots" content="noindex" />
-		<meta name="referrer" content="no-referrer" />
+		<meta name="referrer" content="same-origin" />
 	</head>
 	<body>
 		<Header />
