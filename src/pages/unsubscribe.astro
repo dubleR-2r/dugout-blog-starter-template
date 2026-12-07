@@ -2,7 +2,19 @@
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { SITE_TITLE, UNSUBSCRIBE_ENDPOINT, STRIPE_PORTAL_LINK, CONTACT_EMAIL } from '../consts';
+import { SITE_TITLE, CONTACT_EMAIL } from '../consts';
+import { TOKEN_RE } from '../lib/forms';
+
+export const prerender = false;
+
+// Four views: form (no query), sent (?sent=1), link (?t=<token>), done (?done=1).
+// Opening a ?t= link changes nothing; only the button unsubscribes.
+const q = Astro.url.searchParams;
+const token = (q.get('t') ?? '').trim().toLowerCase();
+const view = q.get('done') ? 'done' : q.get('sent') ? 'sent' : TOKEN_RE.test(token) ? 'link' : 'form';
+Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+Astro.response.headers.set('Cache-Control', 'no-store');
+const mail = `mailto:${CONTACT_EMAIL}`;
 ---
 
 <!doctype html>
@@ -10,35 +22,68 @@ import { SITE_TITLE, UNSUBSCRIBE_ENDPOINT, STRIPE_PORTAL_LINK, CONTACT_EMAIL } f
 	<head>
 		<BaseHead title={`Unsubscribe — ${SITE_TITLE}`} description={`Stop receiving ${SITE_TITLE} emails.`} />
 		<meta name="robots" content="noindex" />
+		<meta name="referrer" content="no-referrer" />
 	</head>
 	<body>
 		<Header />
 		<main class="wrap">
 			<article class="prose">
-				<div id="form-view">
-					<h1>Unsubscribe</h1>
-					<p>Enter the address that receives {SITE_TITLE} and we'll stop sending to it.</p>
-					<form class="unsub" method="post" action={UNSUBSCRIBE_ENDPOINT} novalidate>
-						<label class="sr-only" for="unsub-email">Email address</label>
-						<input id="unsub-email" type="email" name="email" placeholder="you@company.com" autocomplete="email" required />
-						<div class="hp" aria-hidden="true">
-							<label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
-						</div>
-						<button class="btn" type="submit">Unsubscribe</button>
-						<p class="error" role="alert" hidden></p>
-					</form>
-				</div>
-				<div id="done-view" hidden>
-					<h1>You're unsubscribed.</h1>
-					<p>
-						If that address was on the list, it won't receive any more issues, and a confirmation email
-						is on its way.
-					</p>
-				</div>
-				<p class="note">
-					{STRIPE_PORTAL_LINK && <>Paying subscribers: unsubscribing stops the emails but not billing. Cancel billing in <a href={STRIPE_PORTAL_LINK}>your subscription settings</a>.</>}
-					Questions? <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
-				</p>
+				{view === 'form' && (
+					<>
+						<h1>Unsubscribe</h1>
+						<p>
+							Enter the address that gets {SITE_TITLE}. We'll email that address a link; click it and
+							you're off the list. We ask for the click so nobody can unsubscribe you but you.
+						</p>
+						<form class="unsub" method="post" action="/api/unsubscribe-request">
+							<label class="sr-only" for="unsub-email">Email address</label>
+							<input id="unsub-email" type="email" name="email" placeholder="you@company.com" autocomplete="email" required maxlength="254" />
+							<div class="hp" aria-hidden="true">
+								<label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+							</div>
+							<button class="btn" type="submit">Email me the link</button>
+						</form>
+					</>
+				)}
+				{view === 'sent' && (
+					<>
+						<h1>Check your inbox.</h1>
+						<p>
+							If that address is on the list, we've sent it an email with the subject "Confirm: unsubscribe
+							from {SITE_TITLE}". Click <strong>Yes, unsubscribe me</strong> in it and you're off. Until you
+							click, nothing changes.
+						</p>
+						<p>
+							Don't see it? Check Spam and Promotions, and make sure you typed the address the issues go to.
+							Still stuck? Email <a href={mail}>{CONTACT_EMAIL}</a> and we'll take you off.
+						</p>
+					</>
+				)}
+				{view === 'link' && (
+					<>
+						<h1>Unsubscribe from {SITE_TITLE}?</h1>
+						<p>Click below and this address gets no more News Briefs or Filing Digests.</p>
+						<form method="post" action="/api/unsubscribe">
+							<input type="hidden" name="token" value={token} />
+							<button class="btn" type="submit">Yes, unsubscribe me</button>
+						</form>
+						<p>Changed your mind? Close this page and nothing changes.</p>
+					</>
+				)}
+				{view === 'done' && (
+					<>
+						<h1>Done.</h1>
+						<p>
+							If the link was yours, you're off the list: no more News Briefs or Filing Digests, and a short
+							email confirms it.
+						</p>
+						<p>
+							No email in a few minutes? Email <a href={mail}>{CONTACT_EMAIL}</a> and we'll check. Want back
+							in later? Email us too.
+						</p>
+					</>
+				)}
+				<p class="note">Questions? <a href={mail}>{CONTACT_EMAIL}</a>.</p>
 			</article>
 		</main>
 		<Footer />
@@ -60,12 +105,6 @@ import { SITE_TITLE, UNSUBSCRIBE_ENDPOINT, STRIPE_PORTAL_LINK, CONTACT_EMAIL } f
 		height: 1px;
 		overflow: hidden;
 	}
-	.error {
-		grid-column: 1 / -1;
-		margin: 0;
-		font-size: 0.8rem;
-		color: #f87171;
-	}
 	.note {
 		font-size: 0.85rem;
 		color: var(--text-dim);
@@ -76,36 +115,3 @@ import { SITE_TITLE, UNSUBSCRIBE_ENDPOINT, STRIPE_PORTAL_LINK, CONTACT_EMAIL } f
 		}
 	}
 </style>
-
-<script>
-	const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-	const formView = document.getElementById('form-view')!;
-	const doneView = document.getElementById('done-view')!;
-	const showDone = () => {
-		formView.hidden = true;
-		doneView.hidden = false;
-	};
-	if (new URLSearchParams(location.search).get('done')) showDone();
-
-	const form = document.querySelector<HTMLFormElement>('form.unsub')!;
-	const input = form.querySelector<HTMLInputElement>('input[type="email"]')!;
-	const error = form.querySelector<HTMLParagraphElement>('.error')!;
-	form.addEventListener('submit', async (event) => {
-		event.preventDefault();
-		const email = input.value.trim();
-		if (!EMAIL_RE.test(email)) {
-			error.textContent = 'Enter a valid email address.';
-			error.hidden = false;
-			return;
-		}
-		const body = new URLSearchParams(new FormData(form) as unknown as Record<string, string>);
-		body.set('email', email);
-		try {
-			await fetch(form.action, { method: 'POST', mode: 'no-cors', body });
-			showDone();
-		} catch {
-			error.textContent = 'Something went wrong. Please try again, or email us.';
-			error.hidden = false;
-		}
-	});
-</script>

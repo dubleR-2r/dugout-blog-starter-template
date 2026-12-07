@@ -35,8 +35,11 @@ export const STRIPE_PAYMENT_LINK = "https://buy.stripe.com/fZueVf9544gff1jfO3fYY
 export const TRIAL_DAYS = 7;
 
 // ── FREE ACCESS ─────────────────────────────────────────────────────────────
-// Email-only, no card: FREE_DAYS of full access, then readers can continue on
-// the Stripe plan above. The signup and unsubscribe forms post to Make webhooks:
+// Email-only, no card. Since T83 (package S02) the forms post to this site's own
+// /api/* routes (src/lib/forms.ts), which check the fields, limit posts per IP and
+// forward to Make webhooks whose addresses are Worker secrets (SIGNUP_HOOK,
+// CONFIRM_HOOK, UNSUB_HOOK, UNSUB_REQUEST_HOOK), never in the page source.
+// Older notes on the Make side:
 //   "Dugout Signup (free 2 weeks)"  -> adds the email to the "dugout-subscribers"
 //                                      data store, sends a welcome, notifies RJ
 //   "Dugout Unsubscribe"            -> marks the email unsubscribed
@@ -44,8 +47,8 @@ export const TRIAL_DAYS = 7;
 // FREE_DAYS must match addDays(now; 14) in the signup scenario.
 export const FREE_DAYS = 14;
 export const FREE_LABEL = "Subscribe free";
-export const SIGNUP_ENDPOINT = "https://hook.us2.make.com/jbttolhrv9iapuf6fpya2k82lj0rhioc";
-export const UNSUBSCRIBE_ENDPOINT = "https://hook.us2.make.com/yphr56vm99sb1xjjgb3451ip369cb0pm";
+export const SIGNUP_ENDPOINT = "/api/subscribe";
+export const UNSUBSCRIBE_ENDPOINT = "/api/unsubscribe-request";
 
 // ── COMING SOON MODE ────────────────────────────────────────────────────────
 // Temporary. While true, the site renders normally but NO ONE CAN SIGN UP:
@@ -130,7 +133,7 @@ export const NEWS_THEMES = [
 export const LAUNCH_OFFER: { code: string; text: string; deadline: string } | null = null;
 
 // Effective date shown on the Terms of Service and Privacy Policy.
-export const EFFECTIVE_DATE = "November 13, 2026";
+export const EFFECTIVE_DATE = "December 9, 2026";
 
 // Shown wherever AI-generated filing interpretations are displayed. A filing is
 // a primary source, so the instruction is "verify against the primary source."

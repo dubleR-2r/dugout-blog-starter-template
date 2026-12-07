@@ -7,7 +7,7 @@ import cloudflare from "@astrojs/cloudflare";
 // https://astro.build/config
 export default defineConfig({
 	site: "https://theweekenddugout.com",
-	integrations: [sitemap({ filter: (page) => !/\/(welcome|unsubscribe)\/?$/.test(page) })],
+	integrations: [sitemap({ filter: (page) => !/\/(welcome|unsubscribe|confirm)\/?$/.test(page) })],
 	adapter: cloudflare({
 		platformProxy: {
 			enabled: true,

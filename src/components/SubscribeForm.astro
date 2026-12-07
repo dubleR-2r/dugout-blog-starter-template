@@ -24,10 +24,10 @@ const fieldId = `email-${cta.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
 ---
 
 <!--
-	Free signup: email only, no card. Posts to the Make signup webhook, which
-	stores the address and sends the welcome email.
-	With JavaScript the post is sent in the background and the visitor goes to
-	/welcome; without it the browser posts the form and Make redirects there.
+	Free signup: email only, no card. Posts to /api/subscribe on this site, which
+	checks it and passes it to Make; Make saves it as pending and sends one
+	confirm email. With JavaScript the post is sent in the background and the
+	visitor goes to /welcome; without it the browser posts and is redirected there.
 -->
 <form
 	class="subscribe"
@@ -57,7 +57,7 @@ const fieldId = `email-${cta.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
 		CHECKOUT_READY
 			? note && (
 					<p class="fine">
-						Free. Just your email, no card. Unsubscribe anytime. By signing up you agree to the{' '}
+						Free. Just your email, no card. We'll email you a link to confirm. Unsubscribe anytime. By signing up you agree to the{' '}
 						<a href="/terms">Terms</a> and{' '}
 						<a href="/privacy">Privacy Policy</a>.
 					</p>
@@ -144,11 +144,28 @@ const fieldId = `email-${cta.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
 			const body = new URLSearchParams(new FormData(form) as unknown as Record<string, string>);
 			body.set('email', email);
 			try {
-				// The webhook does not send CORS headers, so the response is opaque;
-				// reaching the server is enough.
-				await fetch(form.action, { method: 'POST', mode: 'no-cors', body });
+				// Same-site route (/api/subscribe): it answers in JSON when asked.
+				const res = await fetch(form.action, {
+					method: 'POST',
+					body,
+					headers: { Accept: 'application/json' },
+				});
+				if (res.status === 429) throw new Error('slow');
+				if (res.status === 400) throw new Error('invalid');
+				if (!res.ok) throw new Error('error');
 				window.location.href = '/welcome';
-			} catch {
+			} catch (err) {
+				const why = err instanceof Error ? err.message : '';
+				error.textContent =
+					why === 'slow'
+						? 'Too many tries. Please wait a minute and try again.'
+						: why === 'invalid'
+							? 'Enter a valid email address.'
+							: 'Something went wrong. Please try again, or email us.';
+				error.hidden = false;
+				button.disabled = false;
+				button.textContent = label;
+				return;
 				error.textContent = 'Something went wrong. Please try again, or email us.';
 				error.hidden = false;
 				button.disabled = false;

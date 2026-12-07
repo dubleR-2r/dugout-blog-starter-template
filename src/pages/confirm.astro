@@ -1,0 +1,54 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_TITLE, CONTACT_EMAIL } from '../consts';
+import { TOKEN_RE } from '../lib/forms';
+
+export const prerender = false;
+
+// The confirm email links here with ?t=<token>. Opening the link changes nothing
+// (mail scanners open links); only the button below confirms.
+const token = (Astro.url.searchParams.get('t') ?? '').trim().toLowerCase();
+const valid = TOKEN_RE.test(token);
+Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+Astro.response.headers.set('Cache-Control', 'no-store');
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`Confirm your email — ${SITE_TITLE}`} description={`Confirm your email for ${SITE_TITLE}.`} />
+		<meta name="robots" content="noindex" />
+		<meta name="referrer" content="no-referrer" />
+	</head>
+	<body>
+		<Header />
+		<main class="wrap">
+			<article class="prose">
+				<h1>Confirm your email</h1>
+				{
+					valid ? (
+						<>
+							<p>
+								One click and {SITE_TITLE} starts arriving: the News Brief every weekday morning and the
+								Filing Digest on Tuesday and Friday.
+							</p>
+							<form method="post" action="/api/confirm">
+								<input type="hidden" name="token" value={token} />
+								<button class="btn" type="submit">Confirm my email</button>
+							</form>
+							<p>Didn't sign up? Close this page. Nothing will be sent.</p>
+						</>
+					) : (
+						<p>
+							This link looks incomplete. Open the confirm email again and press the button there, or email{' '}
+							<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> and we'll sort it out.
+						</p>
+					)
+				}
+			</article>
+		</main>
+		<Footer />
+	</body>
+</html>

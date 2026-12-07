@@ -68,15 +68,20 @@ import { SITE_TITLE, LEGAL_ENTITY, CONTACT_EMAIL, EFFECTIVE_DATE } from '../cons
 					</li>
 					<li>
 						<strong>Make.com</strong> — the automation platform that assembles and triggers digest
-						delivery and keeps the subscriber list (your email address, sign-up date, and, for free
-						access, the date it ends).
+						delivery and keeps the subscriber list. For each address, the list holds: the email address;
+						the date it signed up; a short label for the sign-up form used; its status (pending until
+						you click the link in the confirm email, then subscribed, or unsubscribed if you leave); the
+						date you confirmed and the date the status last changed; a random code that works only in
+						your own confirm and unsubscribe links; and one yes/no field left over from an earlier setup
+						that nothing uses. Nothing on the list has an end date.
 					</li>
 					<li>
 						<strong>Our email delivery provider</strong> — transmits the digest to your inbox.
 					</li>
 					<li>
 						<strong>Cloudflare</strong> — hosts this website and provides standard network security
-						and abuse protection.
+						and abuse protection. To stop floods, our sign-up and unsubscribe forms also limit how many
+						times one IP address can send a form in a short period.
 					</li>
 				</ul>
 				<p>
@@ -100,9 +105,10 @@ import { SITE_TITLE, LEGAL_ENTITY, CONTACT_EMAIL, EFFECTIVE_DATE } from '../cons
 
 				<h2>6. Retention</h2>
 				<p>
-					We keep your email address for as long as you receive the emails. If you unsubscribe or your
-					free access ends, we keep the address only to honor your opt-out and to prevent repeat free
-					sign-ups, and delete it on request. After a paid subscription is cancelled, we retain it only
+					We keep your email address for as long as you receive the emails. If you sign up but never click
+					the confirm link, the address stays on the list marked pending, gets nothing else from us, and
+					is deleted on request. If you unsubscribe, we keep the address marked unsubscribed so it is
+					never sent to again, and delete it on request; to come back, email us. After a paid subscription is cancelled, we retain it only
 					as long as needed for records, tax, and dispute-resolution purposes, and then delete it. Billing records held by Stripe are retained per Stripe&rsquo;s own schedule
 					and applicable financial recordkeeping law.
 				</p>
@@ -110,7 +116,9 @@ import { SITE_TITLE, LEGAL_ENTITY, CONTACT_EMAIL, EFFECTIVE_DATE } from '../cons
 				<h2>7. Your choices</h2>
 				<ul>
 					<li>
-						<strong>Unsubscribe</strong> from delivery using the link in the footer of any issue.
+						<strong>Unsubscribe</strong> using the link in the footer of any issue, or by entering your
+						address on the unsubscribe page and clicking the link we email to it. We ask for that click so
+						nobody can unsubscribe you but you.
 					</li>
 					<li>
 						<strong>Cancel billing</strong> at any time; access continues through the period already
