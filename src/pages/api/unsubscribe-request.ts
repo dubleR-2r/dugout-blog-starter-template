@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { EMAIL_RE, allowed, envOf, field, forward, honeypotFilled, reply } from '../../lib/forms';
+import { EMAIL_RE, allowed, envOf, field, forward, honeypotFilled, humanCheck, reply } from '../../lib/forms';
 
 export const prerender = false;
 
@@ -17,6 +17,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	if (honeypotFilled(form)) return reply(request, 'ok', '/unsubscribe?sent=1');
 	const email = (field(form, 'email') ?? '').trim().toLowerCase();
 	if (email.length > 254 || !EMAIL_RE.test(email)) return reply(request, 'invalid', '/unsubscribe');
+	if (!(await humanCheck(env, form, request))) return reply(request, 'bot', '/unsubscribe');
 	const ok = await forward(env.UNSUB_REQUEST_HOOK, { email });
 	return reply(request, ok ? 'ok' : 'error', '/unsubscribe?sent=1');
 };

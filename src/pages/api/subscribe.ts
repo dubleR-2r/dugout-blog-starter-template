@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { EMAIL_RE, SOURCES, allowed, envOf, field, forward, honeypotFilled, reply } from '../../lib/forms';
+import { EMAIL_RE, SOURCES, allowed, envOf, field, forward, honeypotFilled, humanCheck, reply } from '../../lib/forms';
 
 export const prerender = false;
 
@@ -20,6 +20,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	if (email.length > 254 || !EMAIL_RE.test(email) || !SOURCES.has(source)) {
 		return reply(request, 'invalid', '/');
 	}
+	if (!(await humanCheck(env, form, request))) return reply(request, 'bot', '/');
 	const ok = await forward(env.SIGNUP_HOOK, { email, source });
 	return reply(request, ok ? 'ok' : 'error', '/welcome');
 };

@@ -2,7 +2,7 @@
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { SITE_TITLE, CONTACT_EMAIL } from '../consts';
+import { SITE_TITLE, CONTACT_EMAIL, TURNSTILE_SITEKEY } from '../consts';
 import { TOKEN_RE } from '../lib/forms';
 
 export const prerender = false;
@@ -42,6 +42,8 @@ const mail = `mailto:${CONTACT_EMAIL}`;
 								<label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
 							</div>
 							<button class="btn" type="submit">Email me the link</button>
+							<div class="cf-turnstile" data-sitekey={TURNSTILE_SITEKEY} data-size="flexible"></div>
+							<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 						</form>
 					</>
 				)}
@@ -104,6 +106,9 @@ const mail = `mailto:${CONTACT_EMAIL}`;
 		width: 1px;
 		height: 1px;
 		overflow: hidden;
+	}
+	.cf-turnstile {
+		grid-column: 1 / -1;
 	}
 	.note {
 		font-size: 0.85rem;

@@ -14,6 +14,7 @@ export type FormEnv = {
 	CONFIRM_HOOK?: string;
 	UNSUB_HOOK?: string;
 	UNSUB_REQUEST_HOOK?: string;
+	TURNSTILE_SECRET?: string;
 };
 
 export function envOf(locals: App.Locals): FormEnv {
@@ -40,6 +41,22 @@ export async function allowed(env: FormEnv, request: Request, bucket: string): P
 	return success;
 }
 
+/** Cloudflare Turnstile check. Fails closed: no secret, no token or no answer = refused. */
+export async function humanCheck(env: FormEnv, form: FormData, request: Request): Promise<boolean> {
+	const token = field(form, 'cf-turnstile-response');
+	if (!env.TURNSTILE_SECRET || !token || token.length > 2048) return false;
+	const body = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token });
+	const ip = request.headers.get('cf-connecting-ip');
+	if (ip) body.set('remoteip', ip);
+	try {
+		const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body });
+		const out = (await res.json()) as { success?: boolean; hostname?: string };
+		return out.success === true && (!out.hostname || out.hostname === 'theweekenddugout.com');
+	} catch {
+		return false;
+	}
+}
+
 /** Send clean values to a Make webhook. Never throws; returns whether Make accepted it. */
 export async function forward(hook: string | undefined, values: Record<string, string>): Promise<boolean> {
 	if (!hook) return false;
@@ -56,9 +73,9 @@ export async function forward(hook: string | undefined, values: Record<string, s
 }
 
 /** JS callers (fetch with Accept: application/json) get JSON; plain form posts get a redirect. */
-export function reply(request: Request, status: 'ok' | 'invalid' | 'slow' | 'error', to: string): Response {
+export function reply(request: Request, status: 'ok' | 'invalid' | 'slow' | 'error' | 'bot', to: string): Response {
 	const wantsJson = (request.headers.get('accept') ?? '').includes('application/json');
-	const code = { ok: 200, invalid: 400, slow: 429, error: 502 }[status];
+	const code = { ok: 200, invalid: 400, slow: 429, error: 502, bot: 403 }[status];
 	const headers = { 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' };
 	if (wantsJson) {
 		return new Response(JSON.stringify({ status, next: to }), {
@@ -69,6 +86,12 @@ export function reply(request: Request, status: 'ok' | 'invalid' | 'slow' | 'err
 	if (status === 'slow') {
 		return new Response('Too many tries from this connection. Please wait a minute and try again.', {
 			status: 429,
+			headers: { ...headers, 'Content-Type': 'text/plain; charset=utf-8' },
+		});
+	}
+	if (status === 'bot') {
+		return new Response('Please go back, complete the quick check next to the button, and try again.', {
+			status: 403,
 			headers: { ...headers, 'Content-Type': 'text/plain; charset=utf-8' },
 		});
 	}

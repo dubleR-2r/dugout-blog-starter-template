@@ -49,6 +49,9 @@ export const FREE_DAYS = 14;
 export const FREE_LABEL = "Subscribe free";
 export const SIGNUP_ENDPOINT = "/api/subscribe";
 export const UNSUBSCRIBE_ENDPOINT = "/api/unsubscribe-request";
+// Cloudflare Turnstile (T83/S03). The site key is public; the secret is the
+// Worker secret TURNSTILE_SECRET, checked server-side in src/lib/forms.ts.
+export const TURNSTILE_SITEKEY = "0x4AAAAAAGkWwXkuMlLqhnpy";
 
 // ── COMING SOON MODE ────────────────────────────────────────────────────────
 // Temporary. While true, the site renders normally but NO ONE CAN SIGN UP:

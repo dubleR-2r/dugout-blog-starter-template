@@ -80,8 +80,11 @@ import { SITE_TITLE, LEGAL_ENTITY, CONTACT_EMAIL, EFFECTIVE_DATE } from '../cons
 					</li>
 					<li>
 						<strong>Cloudflare</strong> — hosts this website and provides standard network security
-						and abuse protection. To stop floods, our sign-up and unsubscribe forms also limit how many
-						times one IP address can send a form in a short period.
+						and abuse protection. Our sign-up and unsubscribe forms use Cloudflare Turnstile to tell people
+						from bots. When you use a form, Turnstile checks your IP address and technical details your
+						browser sends (such as its type and connection settings). Cloudflare says it uses these only to
+						detect and block bots (<a href="https://www.cloudflare.com/turnstile-privacy-policy/">Turnstile
+						Privacy Addendum</a>).
 					</li>
 				</ul>
 				<p>

@@ -1,6 +1,7 @@
 ---
 import {
 	SIGNUP_ENDPOINT,
+	TURNSTILE_SITEKEY,
 	CHECKOUT_READY,
 	PREVIEW_NOTICE,
 	FREE_DAYS,
@@ -51,7 +52,9 @@ const fieldId = `email-${cta.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
 		<label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
 	</div>
 	<input type="hidden" name="source" value={source} />
+	{CHECKOUT_READY && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
 	<button class="btn" type="submit" disabled={!CHECKOUT_READY}>{cta}</button>
+	{CHECKOUT_READY && <div class="cf-turnstile" data-sitekey={TURNSTILE_SITEKEY} data-size="flexible"></div>}
 	<p class="error" role="alert" hidden></p>
 	{
 		CHECKOUT_READY
@@ -79,6 +82,9 @@ const fieldId = `email-${cta.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
 		width: 1px;
 		height: 1px;
 		overflow: hidden;
+	}
+	.cf-turnstile {
+		grid-column: 1 / -1;
 	}
 	.error,
 	.fine,
@@ -151,13 +157,16 @@ const fieldId = `email-${cta.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
 					headers: { Accept: 'application/json' },
 				});
 				if (res.status === 429) throw new Error('slow');
+				if (res.status === 403) throw new Error('bot');
 				if (res.status === 400) throw new Error('invalid');
 				if (!res.ok) throw new Error('error');
 				window.location.href = '/welcome';
 			} catch (err) {
 				const why = err instanceof Error ? err.message : '';
 				error.textContent =
-					why === 'slow'
+					why === 'bot'
+						? 'Please complete the quick check and try again.'
+						: why === 'slow'
 						? 'Too many tries. Please wait a minute and try again.'
 						: why === 'invalid'
 							? 'Enter a valid email address.'
@@ -165,6 +174,7 @@ const fieldId = `email-${cta.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
 				error.hidden = false;
 				button.disabled = false;
 				button.textContent = label;
+				(window as unknown as { turnstile?: { reset: (el: Element) => void } }).turnstile?.reset(form.querySelector('.cf-turnstile')!);
 				return;
 				error.textContent = 'Something went wrong. Please try again, or email us.';
 				error.hidden = false;
