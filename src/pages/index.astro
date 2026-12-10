@@ -7,8 +7,9 @@
 // - News items: News Brief sent Fri Nov 27, 2026, verbatim.
 // - Filing: Filing Digest Nov 27, 2026 (TSM dividend 6-K), verbatim.
 // - RJ's takes and "why": RJ's own words (2026-11-30), lightly edited.
-//   SWAP the Micron take after Dec 9, 2026: it describes a restriction that
-//   ends that day.
+// - The Nvidia row (S06, 2026-12-10) replaced the Micron row once its Dec 9
+//   buyback date passed. Its title is ours, from NVIDIA's 10-Q filed Dec 9, 2026
+//   (every fact checked against the filing: AgentHQ reports/2026-12-10-nvda-10q-fact-check.md).
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -46,12 +47,11 @@ const lead = {
 const rundown: { section: string; title: string; source: string; take?: string; takeSource?: { label: string; url: string } }[] = [
 	{ section: 'Compute', title: 'Nvidia chip buyers told to rule out Chinese renters to buy GPUs, sources say', source: 'CNBC' },
 	{
-		section: 'Memory',
-		title: 'Micron Is Holding $12.7 Billion in Deposits as Gadget Prices Jump',
-		source: 'Business Model Analyst',
-		// Checked 2026-11-30 against Yahoo Finance / 24/7 Wall St (Aug 21, 2026).
-		take: "One thing likely weighing on Micron: under its CHIPS Act agreement, it's limited to small buybacks until December 9. Companies usually buy back their own shares when they're confident about where they're headed. If Micron announces a large buyback after December 9 while demand holds up as forecast, that tells you a lot about how management sees the cycle.",
-		takeSource: { label: 'Yahoo Finance', url: 'https://finance.yahoo.com/markets/stocks/articles/cramer-asked-micron-ceo-december-110435507.html' },
+		section: 'Compute',
+		title: "Nvidia's 10-Q: past control sign-offs withdrawn, a Megaspeed grand jury subpoena disclosed",
+		source: 'NVIDIA Form 10-Q, filed Dec 9, 2026',
+		take: "Nvidia's latest 10-Q is worth reading past the revenue line. The company now says its own and PwC's sign-offs on its fiscal 2026 reporting controls \"should no longer be relied upon\" after finding material weaknesses, and it discloses a December 2025 grand jury subpoena about Megaspeed, investigations by the SEC, the Justice and Commerce departments and several states, and possible export penalties on certain Taiwan deliveries that it calls \"reasonably possible and could be material,\" with no estimate. Add eight new shareholder suits and the board's own investigation of Jensen Huang, who resigned November 11 and was reinstated November 22. None of this changes what Nvidia sells, but it's a governance story worth watching until the fixes are in.",
+		takeSource: { label: 'SEC filing', url: 'https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm' },
 	},
 	{ section: 'Foundry', title: "Nomura Raises AI Server Outlook; TSMC's CoWoS Capacity Seen Up 80% by 2027", source: 'BigGo Finance' },
 	{ section: 'Power', title: 'Google to fund Ohio Grid upgrades to expand transmission capacity', source: 'W.Media' },
@@ -164,8 +164,8 @@ const productSchema = [
 						}
 					</ol>
 					<p class="fp-note">
-						News items as sent on Nov 27, unedited (16 in the full issue). RJ&rsquo;s takes were written
-						afterwards for this page. <a href="/sample">See a full sample issue</a>.
+						News items as sent on Nov 27, unedited (16 in the full issue), except the Nvidia filing
+						(Dec 9). RJ&rsquo;s takes were written afterwards for this page. <a href="/sample">See a full sample issue</a>.
 					</p>
 				</article>
 			</section>
